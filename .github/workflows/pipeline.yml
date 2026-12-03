@@ -1,7 +1,7 @@
 name: Pipeline de implantação
 
 # Disparado a cada commit na main (inclusive o merge de um Pull Request).
-#   1. Etapa de Commit ........... build + testes de unidade e de integração
+#   1. Etapa de Commit ........... lint, build, testes de unidade e de integração
 #   2. Etapa de Teste de Aceitação  sobe o build empacotado e testa via HTTP
 #   3. Etapa de Lançamento ....... deploy no servidor (adicionada quando a VM estiver pronta)
 on:
@@ -58,6 +58,9 @@ jobs:
 
       - name: Instalar dependências
         run: npm ci
+
+      - name: Lint (ESLint + Prettier)
+        run: npm run lint:check
 
       - name: Build
         run: npm run build
