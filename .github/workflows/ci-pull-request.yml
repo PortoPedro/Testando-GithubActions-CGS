@@ -1,7 +1,7 @@
 name: CI - Pull Request
 
 # Validação de todo Pull Request aberto contra a main, antes do merge:
-# lint, compilação e testes de unidade e de integração.
+# lint, compilação e testes de unidade, de integração e de aceitação.
 on:
   pull_request:
     branches: [main]
@@ -42,6 +42,7 @@ jobs:
     env:
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/aluguel_test
       JWT_SECRET: segredo-somente-para-ci
+      PORT: 3000
 
     steps:
       - name: Baixar o código
@@ -68,3 +69,29 @@ jobs:
 
       - name: Testes de integração
         run: npm run test:integration
+
+      # Sobe o build da API aqui mesmo no runner, como se fosse um servidor,
+      # para os testes de aceitação falarem com ela por HTTP.
+      - name: Subir a API no runner
+        run: |
+          npx prisma migrate deploy
+          nohup node dist/main > app.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000/health; then
+              echo; echo "API no ar."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "A API não subiu a tempo. Log:"
+          cat app.log
+          exit 1
+
+      - name: Testes de aceitação
+        env:
+          ACCEPTANCE_BASE_URL: http://localhost:3000
+        run: npm run test:acceptance
+
+      - name: Log da API
+        if: failure()
+        run: cat app.log || true
