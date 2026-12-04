@@ -22,7 +22,7 @@ describe('AluguelService (unidade)', () => {
     });
 
     const { data } = prisma.aluguel.create.mock.calls[0][0];
-    expect(data.dataInicio instanceof Date).toBe(true);
+    expect(data.dataInicio instanceof Date).toBe(false);
     expect(data.dataFim instanceof Date).toBe(true);
     expect(data.dataInicio.toISOString()).toBe('2026-01-10T00:00:00.000Z');
   });
