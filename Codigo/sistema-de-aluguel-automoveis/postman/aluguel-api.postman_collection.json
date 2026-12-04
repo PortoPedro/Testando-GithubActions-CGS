@@ -16,6 +16,10 @@
       "request": { "method": "GET", "url": "{{baseUrl}}/health" }
     },
     {
+      "name": "Nova feature",
+      "request": { "method": "GET", "url": "{{baseUrl}}/novafeature" }
+    },
+    {
       "name": "Auth",
       "item": [
         {
