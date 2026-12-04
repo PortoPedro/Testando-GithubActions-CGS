@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { AluguelModule } from './aluguel/aluguel.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './health/health.module';
+import { NovaFeatureModule } from './nova-feature/nova-feature.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { HealthModule } from './health/health.module';
     AluguelModule,
     PrismaModule,
     HealthModule,
+    NovaFeatureModule,
   ],
   controllers: [],
   providers: [],
