@@ -29,6 +29,9 @@ jobs:
       url: http://${{ vars.SERVER_HOST }}:3000/health
 
     steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
       - name: Conferir a configuração do servidor
         env:
           SERVER_HOST: ${{ vars.SERVER_HOST }}
@@ -44,9 +47,6 @@ jobs:
             exit 1
           fi
           echo "Servidor de destino: $SERVER_USER@$SERVER_HOST"
-
-      - name: Baixar o código
-        uses: actions/checkout@v5
 
       - name: Instalar Node.js
         uses: actions/setup-node@v5
