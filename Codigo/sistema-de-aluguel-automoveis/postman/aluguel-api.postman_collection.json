@@ -1,0 +1,199 @@
+{
+  "info": {
+    "name": "API Aluguel de Automóveis",
+    "description": "Requisições da API em produção. Troque a variável baseUrl (aba Variables da coleção) se o IP do servidor mudar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://57.156.60.6:3000" },
+    { "key": "automovelId", "value": "1" },
+    { "key": "contratanteId", "value": "1" },
+    { "key": "aluguelId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health (versão em produção)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Cadastrar usuário",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"atendente@locadora.com\",\n  \"senha\": \"senha-forte\",\n  \"categoria\": \"atendente\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"atendente@locadora.com\",\n  \"senha\": \"senha-forte\",\n  \"categoria\": \"atendente\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Automóvel",
+      "item": [
+        {
+          "name": "Cadastrar automóvel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('automovelId', pm.response.json().id);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/automovel/cadastrarAutomovel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"MAT-{{$randomInt}}{{$randomInt}}\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Corolla\",\n  \"ano\": 2024,\n  \"placa\": \"ABC{{$randomInt}}{{$randomInt}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar automóveis",
+          "request": { "method": "GET", "url": "{{baseUrl}}/automovel/buscarAutomoveisSemAlugueis" }
+        },
+        {
+          "name": "Listar automóveis com aluguéis",
+          "request": { "method": "GET", "url": "{{baseUrl}}/automovel/buscarAutomoveisESeusAlugueis" }
+        },
+        {
+          "name": "Buscar automóvel por id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/automovel/buscarAutomovelComAluguel/{{automovelId}}" }
+        },
+        {
+          "name": "Editar automóvel (altera marca, modelo e ano)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/automovel/editarAutomovel/{{automovelId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"MAT-0000\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Corolla Cross\",\n  \"ano\": 2025,\n  \"placa\": \"ABC0000\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Excluir automóvel",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/automovel/excluirAutomovel/{{automovelId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Contratante",
+      "item": [
+        {
+          "name": "Cadastrar contratante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('contratanteId', pm.response.json().id);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/contratante/cadastrarContratante",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Pereira\",\n  \"rg\": \"MG-{{$randomInt}}{{$randomInt}}\",\n  \"cpf\": \"{{$randomInt}}{{$randomInt}}{{$randomInt}}\",\n  \"profissao\": \"Arquiteta\",\n  \"entidadeEmpregadora\": \"Escritório Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar contratantes",
+          "request": { "method": "GET", "url": "{{baseUrl}}/contratante/buscarContratantesSemAlugueis" }
+        },
+        {
+          "name": "Buscar contratante e seus aluguéis",
+          "request": { "method": "GET", "url": "{{baseUrl}}/contratante/buscarContratanteESeusAlugueis/{{contratanteId}}" }
+        },
+        {
+          "name": "Editar contratante",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/contratante/editarContratante/{{contratanteId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Ana Pereira Souza\",\n  \"rg\": \"MG-{{$randomInt}}{{$randomInt}}\",\n  \"cpf\": \"{{$randomInt}}{{$randomInt}}{{$randomInt}}\",\n  \"profissao\": \"Arquiteta Sênior\",\n  \"entidadeEmpregadora\": \"Escritório Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Excluir contratante",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/contratante/excluirContratante/{{contratanteId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Aluguel",
+      "item": [
+        {
+          "name": "Cadastrar aluguel (usa o último automóvel e contratante cadastrados)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('aluguelId', pm.response.json().id);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/aluguel/cadastrarAluguel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroRegistro\": \"REG-{{$randomInt}}{{$randomInt}}{{$randomInt}}\",\n  \"dataInicio\": \"2026-12-10\",\n  \"dataFim\": \"2026-12-17\",\n  \"automovelId\": {{automovelId}},\n  \"contratanteId\": {{contratanteId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Listar aluguéis",
+          "request": { "method": "GET", "url": "{{baseUrl}}/aluguel/buscarAlugueis" }
+        },
+        {
+          "name": "Buscar aluguel por id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/aluguel/buscarAluguel/{{aluguelId}}" }
+        },
+        {
+          "name": "Editar aluguel (datas com hora, formato ISO)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/aluguel/editarAluguel/{{aluguelId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numeroRegistro\": \"nao-alterado\",\n  \"dataInicio\": \"2026-12-10T00:00:00.000Z\",\n  \"dataFim\": \"2026-12-24T00:00:00.000Z\",\n  \"automovelId\": {{automovelId}},\n  \"contratanteId\": {{contratanteId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Excluir aluguel",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/aluguel/excluirAluguel/{{aluguelId}}" }
+        }
+      ]
+    }
+  ]
+}
