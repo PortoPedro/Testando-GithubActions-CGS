@@ -24,13 +24,27 @@ jobs:
     name: Build e deploy
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Só roda depois que o servidor estiver cadastrado nas variáveis do repositório.
-    if: vars.SERVER_HOST != ''
     environment:
       name: producao
       url: http://${{ vars.SERVER_HOST }}:3000/health
 
     steps:
+      - name: Conferir a configuração do servidor
+        env:
+          SERVER_HOST: ${{ vars.SERVER_HOST }}
+          SERVER_USER: ${{ vars.SERVER_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          FALTANDO=""
+          if [ -z "$SERVER_HOST" ]; then FALTANDO="$FALTANDO SERVER_HOST (aba Variables)"; fi
+          if [ -z "$SERVER_USER" ]; then FALTANDO="$FALTANDO SERVER_USER (aba Variables)"; fi
+          if [ -z "$SSH_PRIVATE_KEY" ]; then FALTANDO="$FALTANDO SSH_PRIVATE_KEY (aba Secrets)"; fi
+          if [ -n "$FALTANDO" ]; then
+            echo "::error::Configuração ausente:$FALTANDO. Crie em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "Servidor de destino: $SERVER_USER@$SERVER_HOST"
+
       - name: Baixar o código
         uses: actions/checkout@v5
 
